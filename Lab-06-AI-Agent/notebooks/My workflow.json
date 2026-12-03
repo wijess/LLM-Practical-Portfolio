@@ -1,0 +1,185 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ece1c085-996e-450e-8940-0d64294fb6b5",
+      "name": "When chat message received",
+      "webhookId": "238ea291-3c08-440f-b4fc-e62c3f200966"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are a university assistant. Today's date and time is {{ $now }} (Asia/Colombo).\nWhen the user asks about their schedule or upcoming events, use the \"Get many events\" calendar tool.\nWhen the user asks to add or schedule an event, use the \"Create an event\" calendar tool.\nAlways use the date from above to work out words like \"today\" and \"tomorrow\".\nUse the format YYYY-MM-DDTHH:MM:SS+05:30 for times. Never invent events."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "272f8877-f4cc-4307-a8a8-77d9c7d32969",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "600e4d35-3266-463f-a6c1-c4e548629823",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "urxJ9PvwKj6Snh3z",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "97910deb-278e-44f8-8c9a-c126cfd791e9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "wijesundara07sapuni@gmail.com",
+          "mode": "id"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        304
+      ],
+      "id": "20051b05-e2ca-4668-8855-3723c1af364e",
+      "name": "Create an event in Google Calendar1",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "iqhChUVPh9fLBryF",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "wijesundara07sapuni@gmail.com",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        208
+      ],
+      "id": "5baf2094-2d26-4ca2-859d-2c7d6c0e5e75",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "iqhChUVPh9fLBryF",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9bed7f4b-3705-444c-8928-a47ad3bb0c70",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "08b727fe24ba176615ae4bf6aeb57d68f7830fa41c10e414599c996cf3996cbc"
+  },
+  "nodeGroups": [],
+  "id": "wW1cyLsRLV0VgiEf",
+  "tags": []
+}
